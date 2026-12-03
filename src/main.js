@@ -59,8 +59,8 @@ const loader = new GLTFLoader(manager).setMeshoptDecoder(MeshoptDecoder);
 const texLoader = new THREE.TextureLoader(manager);
 let essentialsDone = false;
 manager.onProgress = (url, loaded, total) => { if (!essentialsDone) $('bar').style.width = `${Math.round((loaded / total) * 100)}%`; };
-const meta = await (await fetch('/scene/meta.json')).json();
-const layout = await (await fetch('/scene/layout.json')).json();
+const meta = await (await fetch(import.meta.env.BASE_URL + 'scene/meta.json')).json();
+const layout = await (await fetch(import.meta.env.BASE_URL + 'scene/layout.json')).json();
 
 // ------------------------------------------------------------------ baked-light material patch
 const PI = Math.PI;
@@ -96,11 +96,11 @@ function patchBaked(mat, { vc = false, zone = 'in' }) {
 // ------------------------------------------------------------------ the cafe
 const lmTex = {};
 for (const z of ['in', 'out']) {
-  const t = texLoader.load(`/scene/lm_${z}${isTouch ? '_m' : ''}.webp`);
+  const t = texLoader.load(`${import.meta.env.BASE_URL}scene/lm_${z}${isTouch ? '_m' : ''}.webp`);
   t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.channel = 1; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4;
   lmTex[z] = t;
 }
-const world = (await loader.loadAsync('/scene/district.glb')).scene;
+const world = (await loader.loadAsync(import.meta.env.BASE_URL + 'scene/district.glb')).scene;
 scene.add(world);
 const bakedMats = { in: [], out: [] }, glassMats = { in: [], out: [] };
 let doorNode = null;
@@ -360,12 +360,12 @@ function animatePeople(t, dt) {
     }
   }
 }
-const peopleLoads = PEOPLE.map((P) => loader.loadAsync(`/people/${P.id}.glb`).then((g) => setupPerson(P, g)).catch((e) => console.warn('person', P.id, e)));
+const peopleLoads = PEOPLE.map((P) => loader.loadAsync(`${import.meta.env.BASE_URL}people/${P.id}.glb`).then((g) => setupPerson(P, g)).catch((e) => console.warn('person', P.id, e)));
 
 // ------------------------------------------------------------------ first person: arms + camera bob from the same walk capture
 let arms = null;
 const ARM_BONES = /upperarm|lowerarm|hand|thumb|index|middle|ring|pinky/;
-loader.loadAsync('/people/player.glb').then((g) => {
+loader.loadAsync(import.meta.env.BASE_URL + 'people/player.glb').then((g) => {
   const root = g.scene; const bones = {};
   root.traverse((o) => { if (o.isBone) bones[o.name] = o; });
   root.traverse((o) => {
@@ -626,7 +626,7 @@ const menu = new SideMenu();
 const icon = new StencilIcon(() => menu.open());
 menu.onToggle = (open) => { if (open) keys.clear(); };
 let coffeeDone = false, served = null, inShot = false;
-const FILM = '/video/coffee.mp4';     // drop your own footage here to replace the 3D shot
+const FILM = import.meta.env.BASE_URL + 'video/coffee.mp4';     // drop your own footage here to replace the 3D shot
 async function startCoffee() {
   if (state !== 'play' || coffeeDone) return;
   coffeeDone = true; state = 'coffee'; keys.clear(); stick.x = stick.y = 0; document.exitPointerLock?.();

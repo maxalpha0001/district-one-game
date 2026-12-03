@@ -20,7 +20,7 @@ export class SoundScape {
     // shop sounds (inside only)
     this.shop = ctx.createGain(); this.shop.gain.value = 0; this.shop.connect(this.master);
     try {
-      const buf = await ctx.decodeAudioData(await (await fetch('/audio/ambience_inside.mp3')).arrayBuffer());
+      const buf = await ctx.decodeAudioData(await (await fetch(import.meta.env.BASE_URL + 'audio/ambience_inside.mp3')).arrayBuffer());
       const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true;
       const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5200;   // keep it in the background
       s.connect(lp).connect(this.shop); s.start(0, Math.random() * buf.duration);

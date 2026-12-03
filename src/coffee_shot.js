@@ -55,7 +55,7 @@ function printTexture() {
     tex.needsUpdate = true;
   };
   draw(null);
-  const img = new Image(); img.onload = () => (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => draw(img)); img.src = '/ui/logo.png';
+  const img = new Image(); img.onload = () => (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => draw(img)); img.src = import.meta.env.BASE_URL + 'ui/logo.png';
   return tex;
 }
 

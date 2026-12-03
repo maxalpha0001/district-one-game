@@ -54,7 +54,7 @@ export class SideMenu {
     el.id = 'sidemenu'; el.setAttribute('aria-hidden', 'true');
     el.innerHTML = `<div class="sm-scrim"></div><div class="sm-panel" role="dialog" aria-label="District One menu">
       <button class="sm-close" aria-label="Close menu">×</button>
-      <img class="sm-logo" src="/ui/logo.png" alt="district one"><div class="sm-body">Loading…</div></div>`;
+      <img class="sm-logo" src="${import.meta.env.BASE_URL}ui/logo.png" alt="district one"><div class="sm-body">Loading…</div></div>`;
     document.body.append(el);
     el.querySelector('.sm-close').onclick = () => this.close();
     el.querySelector('.sm-scrim').onclick = () => this.close();
@@ -64,7 +64,7 @@ export class SideMenu {
   async load() {
     const body = this.el.querySelector('.sm-body');
     try {
-      const data = await (await fetch('/offerings.json', { cache: 'no-cache' })).json();
+      const data = await (await fetch(import.meta.env.BASE_URL + 'offerings.json', { cache: 'no-cache' })).json();
       body.innerHTML = '';
       if (data.tagline) { const p = document.createElement('p'); p.className = 'sm-tag'; p.textContent = data.tagline; body.append(p); }
       for (const sec of data.sections || []) {
@@ -93,7 +93,7 @@ export class SideMenu {
 export class CoffeeMoment {
   constructor() {
     const el = this.el = document.createElement('div'); el.id = 'coffee'; el.hidden = true;
-    el.innerHTML = `<video playsinline preload="auto"></video><div class="cm-logo"><img src="/ui/logo.png" alt="district one"></div>
+    el.innerHTML = `<video playsinline preload="auto"></video><div class="cm-logo"><img src="${import.meta.env.BASE_URL}ui/logo.png" alt="district one"></div>
       <button class="cm-continue">Keep exploring</button>`;
     document.body.append(el);
     this.video = el.querySelector('video'); this.logo = el.querySelector('.cm-logo');
