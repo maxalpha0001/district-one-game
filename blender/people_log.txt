@@ -1,0 +1,17 @@
+CLIP w_red sit 0 r
+CLIP w_red up1 0 r
+CLIP w_red up2 0 r
+EXPORTED w_red
+CLIP w_black sit 0 r
+CLIP w_black up1 0 l
+CLIP w_black up2 0 r
+EXPORTED w_black
+CLIP m_glasses sit 0 r
+CLIP m_glasses up1 0 l
+CLIP m_glasses up2 0 r
+EXPORTED m_glasses
+CLIP m_dark sit 0 r
+CLIP m_dark up1 0 r
+CLIP m_dark up2 0 r
+EXPORTED m_dark
+ALL PEOPLE DONE

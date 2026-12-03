@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+<meta name="theme-color" content="#0b0a09" />
+<title>District One — Step inside</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/src/ui.css" />
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="vignette"></div>
+
+<section id="intro" class="screen">
+  <div class="intro-card">
+    <img src="/ui/logo.png" alt="district one" class="logo" />
+    <p class="kicker">Gomti Nagar, Lucknow</p>
+    <h1>Step inside District One</h1>
+    <p class="lede">The street is quiet tonight. The lights are still on inside.</p>
+    <div id="progress"><div id="bar"></div></div>
+    <p id="loadtxt">Loading the cafe…</p>
+    <button id="enter" disabled>Enter</button>
+    <div class="controls desktop">
+      <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk</span><span><kbd>Mouse</kbd> look</span><span><kbd>Shift</kbd> walk faster</span>
+    </div>
+    <div class="controls touch"><span>Left thumb: walk</span><span>Right thumb: look</span></div>
+    <p class="fine">Best with sound on 🎧</p>
+  </div>
+</section>
+
+<div id="hud" hidden>
+    <div id="fps" hidden></div>
+  <div id="stickzone"><div id="stick"><div id="nub"></div></div></div>
+  <div id="crosshair"></div>
+</div>
+<div id="hint">Something is warm behind the counter…</div>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

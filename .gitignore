@@ -1,0 +1,14 @@
+node_modules
+dist
+blender/*.blend*
+blender/*.exr
+blender/*.npy
+blender/district_raw.glb
+blender/people_raw
+blender/pylib
+measure/sfm_out
+
+.claude
+blender/*.exr
+blender/*.npy
+*.log
