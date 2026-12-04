@@ -39,7 +39,7 @@
         { "id": "spk", "num": 8, "name": "The Marshall", "where": "Small marble table past the counter", "x": 1.59, "y": 4.82, "z": 0.96, "reach": 1.75, "orbY": 0.26,
           "lore": "A small black speaker with a gold face. Take the music home with you.",
           "room": { "type": "music", "kind": "Listening room", "title": "The Marshall", "subtitle": "District One's playlist",
-            "playlist": "https://open.spotify.com/playlist/37i9dQZF1EJL26Hp3287oD", "_playlist": "Placeholder until District One's own playlist is ready: replace with its link" } }
+            "playlist": "https://open.spotify.com/playlist/37i9dQZF1EQpj7X7UK8OOF", "_playlist": "Placeholder until District One's own playlist is ready: replace with its link" } }
       ]
     }
   ],
