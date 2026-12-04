@@ -8,6 +8,7 @@ import { SoundScape } from './audio.js';
 import { StencilIcon, SideMenu, CoffeeMoment } from './ui.js';
 import { CoffeeShot, finishedGlass } from './coffee_shot.js';
 import { Artifacts } from './artifacts.js';
+import { makeAshtray } from './ashtray.js';
 
 // ------------------------------------------------------------------ setup
 const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
@@ -682,6 +683,8 @@ artifacts = new Artifacts({
   onClose: () => { state = 'play'; keys.clear(); if (!isTouch) canvas.requestPointerLock()?.catch?.(() => {}); },
 });
 await artifacts.load().catch((e) => console.warn('artifacts', e));
+// the socials table outside: a black ceramic ashtray on the marble top of the high table (terrace, left of the door)
+const ashtray = makeAshtray(); ashtray.position.copy(B(-1.02, -5.07, -0.40 + 1.024)); ashtray.rotation.y = 0.6; scene.add(ashtray);
 window.__art = artifacts;
 
 // ------------------------------------------------------------------ the street: fog, drizzle, wet surfaces

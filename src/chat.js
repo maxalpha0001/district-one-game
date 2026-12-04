@@ -52,7 +52,7 @@ export class ChatWindow {
     this.body.innerHTML = ''; this.foot.innerHTML = ''; this.actions.innerHTML = '';
     this.panel.dataset.type = room.type;
     this.el.classList.add('show'); this.onOpen?.();
-    const r = { chat: this.chatRoom, founder: this.founderRoom, feed: this.feedRoom, gallery: this.galleryRoom, music: this.musicRoom, menu: this.menuRoom }[room.type];
+    const r = { chat: this.chatRoom, founder: this.founderRoom, feed: this.feedRoom, gallery: this.galleryRoom, music: this.musicRoom, menu: this.menuRoom, socials: this.socialsRoom }[room.type];
     (r || this.feedRoom).call(this, room);
   }
   close() {
@@ -219,6 +219,26 @@ export class ChatWindow {
     listEl.append(this.note('Loading…', 'empty'));
     await load(true);
     const poll = setInterval(() => { if (!wrap.querySelector('.bp[data-busy]')) load(false); }, 20000); this.cleanup.push(() => clearInterval(poll));
+  }
+
+  // ================================================================ socials (the high table outside)
+  socialsRoom(room) {
+    const ICON = {
+      instagram: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.4" cy="6.6" r="1.2" fill="currentColor"/></svg>',
+      link: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    };
+    const wrap = h('<div class="socials"><p class="soc-intro">Everything District One posts, in one place. Tap to follow.</p><div class="soc-list"></div></div>');
+    const list = wrap.querySelector('.soc-list');
+    for (const s of room.socials || []) {
+      if (!/^https:\/\//.test(s.url || '')) continue;
+      const a = h(`<a class="soc-card" target="_blank" rel="noopener noreferrer">
+        <span class="soc-ic">${ICON[(s.name || '').toLowerCase()] || ICON.link}</span>
+        <span class="soc-txt"><b>${esc(s.name)}</b><span class="soc-handle">${esc(s.handle || '')}</span>${s.blurb ? `<span class="soc-blurb">${esc(s.blurb)}</span>` : ''}</span>
+        <span class="soc-go">Follow <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></a>`);
+      a.href = s.url; list.append(a);
+    }
+    if (!list.children.length) list.append(this.note('No accounts listed yet.', 'empty'));
+    this.body.append(wrap);
   }
 
   // ================================================================ District DTD feeds (tables 3, 5)
