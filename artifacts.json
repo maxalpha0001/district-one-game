@@ -1,11 +1,15 @@
 {
-  "_note": "Artifact markers, God of War style. Positions are Blender coords (metres): x right, y towards the counter, z up = the surface the beam rises from. 'num' is the badge digit. 'orbY' (optional) is how high the orb floats above the surface. 'room.type' decides what opens: chat (open chat), founder (message the founders), feed (posts from updates.json: 'upcoming' or 'recaps'), gallery (photo wall), music (Spotify playlist), menu.",
+  "_note": "Artifact markers, God of War style. Positions are Blender coords (metres): x right, y towards the counter, z up = the surface the beam rises from. 'num' is the badge digit. 'orbY' (optional) is how high the orb floats above the surface. 'room.type' decides what opens: chat (open chat), founder (message the founders), feed (posts from updates.json: 'upcoming' or 'recaps'), gallery (photo wall), music (Spotify playlist), socials (links to District One's accounts: add more entries to 'socials'), menu.",
   "sets": [
     {
       "id": "tables",
       "name": "The Tables",
       "reward": "You've sat at every table in District One.",
       "items": [
+        { "id": "soc", "name": "The Socials Table", "where": "Outside, the high table on the terrace", "x": -1.10, "y": -5.00, "z": 0.624,
+          "lore": "The high table out front, with its ashtray. Where District One lives online.",
+          "room": { "type": "socials", "kind": "Socials", "title": "District One, online", "subtitle": "Follow along for drops, events and the everyday",
+            "socials": [ { "name": "Instagram", "handle": "@distr1ct.one", "url": "https://www.instagram.com/distr1ct.one/", "blurb": "New flavours, events and life at the café" } ] } },
         { "id": "t1", "num": 1, "name": "Open Chat", "where": "Left of the entrance", "x": -1.30, "y": -1.80, "z": 0.75,
           "lore": "Anyone can sit here and talk. No account, no names: you get one when you sit down.",
           "room": { "type": "chat", "kind": "Open chat", "title": "Open Chat", "subtitle": "Free for all. Text and links only, one message a minute." } },
@@ -35,7 +39,7 @@
         { "id": "spk", "num": 8, "name": "The Marshall", "where": "Small marble table past the counter", "x": 1.59, "y": 4.82, "z": 0.96, "reach": 1.75, "orbY": 0.26,
           "lore": "A small black speaker with a gold face. Take the music home with you.",
           "room": { "type": "music", "kind": "Listening room", "title": "The Marshall", "subtitle": "District One's playlist",
-            "playlist": "", "_playlist": "Paste the Spotify playlist link here, e.g. https://open.spotify.com/playlist/XXXXXXXX" } }
+            "playlist": "https://open.spotify.com/playlist/37i9dQZF1EJL26Hp3287oD", "_playlist": "Placeholder until District One's own playlist is ready: replace with its link" } }
       ]
     }
   ],
