@@ -7,6 +7,7 @@ import { BARISTA_WORDS } from './content.js';
 import { SoundScape } from './audio.js';
 import { StencilIcon, SideMenu, CoffeeMoment } from './ui.js';
 import { CoffeeShot, finishedGlass } from './coffee_shot.js';
+import { Artifacts } from './artifacts.js';
 
 // ------------------------------------------------------------------ setup
 const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
@@ -170,7 +171,8 @@ for (const [x, y, z, c, i] of [[WL + .2, .02, 2.2, 0xffc890, 2.2], [WL + .2, 3.5
   [-.76, 5.45, 1.85, 0xffc890, 3.4], [.52, 5.45, 1.85, 0xffc890, 3.4], [.5, 5.0, .9, 0xcfe2ff, 1.4], [-.06, -4.2, 3.4, 0xffe2c0, 7], [2.3, -6.4, 2.4, 0xffe2c0, 4], [5.8, -9.3, 6.0, 0xffb070, 28]]) {
   const l = new THREE.PointLight(c, i, y < -3 ? 14 : 5, 2); l.position.copy(B(x, y, z)); charLights.add(l);
 }
-const hemi = new THREE.HemisphereLight(0xffe7cc, 0x2a2018, 0.25); scene.add(hemi);
+const hemi = new THREE.HemisphereLight(0xffd79a, 0x2a1e10, 0.22); scene.add(hemi);
+for (const l of charLights.children) if (l.color.b > l.color.r) l.color.set(0xffd8a0);   // no cool fill: every lamp is warm
 
 // ------------------------------------------------------------------ people: motion-captured clips + procedural layers
 // Like big open-world games: captured clips are played through a mixer and cross-faded between states
@@ -517,9 +519,18 @@ function updateDoor(dt) {
 
 // ------------------------------------------------------------------ input
 const keys = new Set();
-addEventListener('keydown', (e) => { keys.add(e.code); if (e.code === 'KeyE') interact(); if (e.code === 'KeyF') $('fps').hidden = !$('fps').hidden; });
+let artifacts = null;
+addEventListener('keydown', (e) => {
+  if (state === 'chat' || e.target.closest?.('input, textarea')) return;   // typing in the chat never moves you
+  keys.add(e.code); if (e.code === 'KeyE') interact(); if (e.code === 'KeyF') $('fps').hidden = !$('fps').hidden;
+  if ((e.code === 'KeyJ' || e.code === 'Tab') && (state === 'play' || state === 'journal')) { e.preventDefault(); artifacts?.toggleJournal(); }
+  if (e.code === 'Escape' && state === 'journal') artifacts?.toggleJournal(false);
+});
 addEventListener('keyup', (e) => keys.delete(e.code));
-canvas.addEventListener('click', () => { if (state === 'play' && !isTouch && document.pointerLockElement !== canvas) canvas.requestPointerLock(); });
+canvas.addEventListener('click', () => {
+  if (state !== 'play' || isTouch) return;
+  if (document.pointerLockElement !== canvas) canvas.requestPointerLock(); else interact();   // click while aiming at an orb opens it
+});
 addEventListener('mousemove', (e) => {
   if (document.pointerLockElement !== canvas || state !== 'play') return;
   player.yaw -= e.movementX * 0.0022; player.pitch = THREE.MathUtils.clamp(player.pitch - e.movementY * 0.0022, -1.35, 1.35);
@@ -532,7 +543,7 @@ addEventListener('touchstart', (e) => {
     const z = zone.getBoundingClientRect();
     if (stick.id === null && t.clientX < z.right && t.clientY > z.top) {
       stick.id = t.identifier; stick.cx = t.clientX; stick.cy = t.clientY; stickEl.style.left = `${t.clientX}px`; stickEl.style.top = `${t.clientY - z.top}px`; stickEl.style.opacity = 1;
-    } else if (look.id === null && !(t.target.closest && t.target.closest('button'))) { look.id = t.identifier; look.x = t.clientX; look.y = t.clientY; }
+    } else if (look.id === null && !(t.target.closest && t.target.closest('button'))) { look.id = t.identifier; look.x = look.sx = t.clientX; look.y = look.sy = t.clientY; look.t = performance.now(); }
   }
 }, { passive: true });
 addEventListener('touchmove', (e) => {
@@ -550,7 +561,11 @@ addEventListener('touchmove', (e) => {
 const endTouch = (e) => {
   for (const t of e.changedTouches) {
     if (t.identifier === stick.id) { stick.id = null; stick.x = stick.y = 0; nub.style.transform = ''; stickEl.style.opacity = .7; }
-    if (t.identifier === look.id) look.id = null;
+    if (t.identifier === look.id) {
+      look.id = null;
+      // a quick tap (not a drag) on an orb opens its chat room
+      if (state === 'play' && performance.now() - look.t < 350 && Math.hypot(t.clientX - look.sx, t.clientY - look.sy) < 14) artifacts?.tapAt(t.clientX, t.clientY, { x: player.pos.x, y: -player.pos.z });
+    }
   }
 };
 addEventListener('touchend', endTouch); addEventListener('touchcancel', endTouch);
@@ -658,11 +673,20 @@ moment.onDismiss = () => {
 // full-screen fade used for cuts
 const fader = document.createElement('div'); fader.id = 'fader'; document.body.append(fader);
 function fade(to, sec, then) { fader.style.transition = `opacity ${sec}s ease`; fader.style.opacity = to; if (then) setTimeout(then, sec * 1000 + 30); }
-function interact() {}
+function interact() { if (state === 'play') return artifacts?.interact(); }
+
+// ------------------------------------------------------------------ artifacts: golden beams over the seven tables and the speaker
+artifacts = new Artifacts({
+  scene, camera, B, sound, isTouch, base: import.meta.env.BASE_URL,
+  onOpen: (kind) => { state = kind; keys.clear(); stick.x = stick.y = 0; document.exitPointerLock?.(); $('hint').classList.remove('show'); },
+  onClose: () => { state = 'play'; keys.clear(); if (!isTouch) canvas.requestPointerLock()?.catch?.(() => {}); },
+});
+await artifacts.load().catch((e) => console.warn('artifacts', e));
+window.__art = artifacts;
 
 // ------------------------------------------------------------------ the street: fog, drizzle, wet surfaces
 let hinted = false;
-scene.fog = new THREE.FogExp2(0x080a10, 0.02);
+scene.fog = new THREE.FogExp2(0x0e0b07, 0.02);
 scene.background = new THREE.Color(0x05070a);
 // a clear night sky: deep blue gradient dome with a scatter of stars, a faint glow from the city
 const skyMat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: {}, vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
@@ -690,6 +714,15 @@ function step(dt, t) {
   if (state === 'coffee' && inShot) {
     shot.update(dt, camera.aspect); if (shot.t > 2.0) onPour();   // the stream starts at 2 s
     return;
+  }
+  // opening shot: a slow dolly from the far pavement up to the steps, the board above, then you take over
+  if (state === 'opening') {
+    OPEN.t += dt; const k = Math.min(1, OPEN.t / OPEN.dur);
+    const e = k * k * k * (k * (k * 6 - 15) + 10);            // smootherstep: a gentle start and a soft landing
+    player.pos.lerpVectors(OPEN.from, OPEN.to, e);
+    player.pitch = THREE.MathUtils.lerp(OPEN.pitch0, OPEN.pitch1, e); player.yaw = 0; player.vel.set(0, 0, 0);
+    keys.clear(); stick.x = stick.y = 0;                        // controls are off for the whole shot
+    if (k >= 1) state = 'play';
   }
   // movement
   let fx = 0, fz = 0;
@@ -740,14 +773,15 @@ function step(dt, t) {
   glow.material.opacity = 0.42 * pulse * (coffeeDone ? 0.6 : 1); glow2.material.opacity = 0.3 * pulse;
   // zone dependent grading: warm cafe vs sodium street
   const inside = THREE.MathUtils.smoothstep(p.y, YF - 0.5, YF + 1.5);
-  // dark, gloomy street (cold, desaturated, foggy) / warm shop
-  grade.uniforms.get('wb').value.set(THREE.MathUtils.lerp(0.88, 0.98, inside), THREE.MathUtils.lerp(0.94, 0.96, inside), THREE.MathUtils.lerp(1.06, 0.98, inside));
-  grade.uniforms.get('exposure').value = THREE.MathUtils.lerp(0.6, 0.9, inside);
-  grade.uniforms.get('sat').value = THREE.MathUtils.lerp(0.78, 1.04, inside);
-  grade.uniforms.get('lift').value = THREE.MathUtils.lerp(0.004, 0.0, inside);
+  // warm, dull, slightly yellow light everywhere: muted saturation, lowered exposure, a faint amber lift in the shadows
+  grade.uniforms.get('wb').value.set(THREE.MathUtils.lerp(1.02, 1.05, inside), THREE.MathUtils.lerp(0.93, 0.96, inside), THREE.MathUtils.lerp(0.72, 0.76, inside));
+  grade.uniforms.get('exposure').value = THREE.MathUtils.lerp(0.55, 0.78, inside);
+  grade.uniforms.get('sat').value = THREE.MathUtils.lerp(0.68, 0.82, inside);
+  grade.uniforms.get('lift').value = THREE.MathUtils.lerp(0.006, 0.008, inside);
   scene.fog.density = THREE.MathUtils.lerp(0.024, 0.006, inside);
   updateRain(dt, inside);
   updateDoor(dt); animatePeople(t, dt); animateArms(t, dt); updateAudio(dt);
+  artifacts?.update(dt, t, p, state === 'play');
 }
 renderer.setAnimationLoop(() => {
   const now = performance.now(); const el = now - last;
@@ -770,8 +804,10 @@ addEventListener('resize', () => { fitFov(); camera.aspect = innerWidth / innerH
 essentialsDone = true; $('bar').style.width = '100%'; $('loadtxt').textContent = 'Ready';
 const enterBtn = $('enter'); enterBtn.disabled = false;
 camera.position.copy(player.pos).setY(RZ + player.eye); camera.rotation.set(player.pitch, player.yaw, 0, 'YXZ');
+// the opening shot: from where the game opens (far pavement) to the foot of the steps, looking up at the board
+const OPEN = { t: 0, dur: 6.5, from: B(0.10, -13.2), to: B(0.10, -9.0), pitch0: -0.02, pitch1: 0.1 };
 enterBtn.onclick = async () => {
-  $('intro').hidden = true; $('hud').hidden = false; state = 'play';
+  $('intro').hidden = true; $('hud').hidden = false; state = 'opening'; OPEN.t = 0;
   if (!isTouch) canvas.requestPointerLock();
   else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
   await sound.start();

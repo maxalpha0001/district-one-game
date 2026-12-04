@@ -1,0 +1,5 @@
+{
+  "_note": "Shared server for the open chats (tables 1 and 6), the founders' inbox (table 4) and the gallery (table 7). Leave empty to run in preview mode (everything stays on this device). The key here is Supabase's publishable key, which is meant to be public; never put the secret / service_role key here.",
+  "supabaseUrl": "https://yajsnglfgprxmapearnd.supabase.co",
+  "supabaseAnonKey": "sb_publishable_0pEJGUNLKsr1ZRPTq88PyQ_NiIkOU0U"
+}

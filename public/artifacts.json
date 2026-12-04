@@ -1,0 +1,46 @@
+{
+  "_note": "Artifact markers, God of War style. Positions are Blender coords (metres): x right, y towards the counter, z up = the surface the beam rises from. 'num' is the badge digit. 'orbY' (optional) is how high the orb floats above the surface. 'room.type' decides what opens: chat (open chat), founder (message the founders), feed (posts from updates.json: 'upcoming' or 'recaps'), gallery (photo wall), music (Spotify playlist), menu.",
+  "sets": [
+    {
+      "id": "tables",
+      "name": "The Tables",
+      "reward": "You've sat at every table in District One.",
+      "items": [
+        { "id": "t1", "num": 1, "name": "Open Chat", "where": "Left of the entrance", "x": -1.30, "y": -1.80, "z": 0.75,
+          "lore": "Anyone can sit here and talk. No account, no names: you get one when you sit down.",
+          "room": { "type": "chat", "kind": "Open chat", "title": "Open Chat", "subtitle": "Free for all. Text and links only, one message a minute." } },
+        { "id": "t3", "num": 3, "name": "District DTD: Coming Up", "where": "Left wall, by the tub chairs", "x": -1.60, "y": 2.10, "z": 0.74,
+          "lore": "Upcoming events, important dates and new flavour launches, straight from District One.",
+          "room": { "type": "feed", "feed": "upcoming", "kind": "District DTD", "title": "Coming Up", "subtitle": "Events, dates and launches from District One", "empty": "Nothing announced yet. Check back soon." } },
+        { "id": "t4", "num": 4, "name": "The Founders' Table", "where": "Left bench, toward the counter", "x": -1.20, "y": 3.62, "z": 0.75,
+          "lore": "Complaints, ideas, anything. What you write here goes straight to the founders of District One.",
+          "room": { "type": "founder", "kind": "Open board", "title": "The Founders' Table", "founders": "Founder One & Founder Two",
+            "subtitle": "Complaints and suggestions, voted on by everyone" } },
+        { "id": "t5", "num": 5, "name": "District DTD: What Happened", "where": "Right side, by the front window", "x": 1.52, "y": -1.50, "z": 0.46,
+          "lore": "Workshops that happened, limited editions that dropped: the story so far.",
+          "room": { "type": "feed", "feed": "recaps", "kind": "District DTD", "title": "What Happened", "subtitle": "Workshops, limited editions and moments from District One", "empty": "No stories yet." } },
+        { "id": "t6", "num": 6, "name": "Open Chat", "where": "Right bench, middle of the room", "x": 1.06, "y": 0.20, "z": 0.75,
+          "lore": "A second open table. Same rules: everyone's welcome, one message a minute.",
+          "room": { "type": "chat", "kind": "Open chat", "title": "Open Chat", "subtitle": "Free for all. Text and links only, one message a minute." } },
+        { "id": "t7", "num": 7, "name": "The Gallery", "where": "Right side, near the counter", "x": 1.42, "y": 2.98, "z": 0.74,
+          "lore": "District One's wall of photos, posted by the people who were here.",
+          "room": { "type": "gallery", "kind": "Gallery", "title": "District One's Gallery", "subtitle": "Post up to 10 photos at a time" } }
+      ]
+    },
+    {
+      "id": "relics",
+      "name": "Relics of the House",
+      "reward": "The music is yours to keep.",
+      "items": [
+        { "id": "spk", "num": 8, "name": "The Marshall", "where": "Small marble table past the counter", "x": 1.59, "y": 4.82, "z": 0.96, "reach": 1.75, "orbY": 0.26,
+          "lore": "A small black speaker with a gold face. Take the music home with you.",
+          "room": { "type": "music", "kind": "Listening room", "title": "The Marshall", "subtitle": "District One's playlist",
+            "playlist": "", "_playlist": "Paste the Spotify playlist link here, e.g. https://open.spotify.com/playlist/XXXXXXXX" } }
+      ]
+    }
+  ],
+  "hotspots": [
+    { "id": "menu", "label": "Menu", "x": -1.02, "y": 5.37, "z": 1.44, "reach": 1.9, "facing": 0.9,
+      "room": { "type": "menu", "kind": "Menu", "title": "The Menu", "subtitle": "What we pour at District One" } }
+  ]
+}

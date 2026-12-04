@@ -1,0 +1,11 @@
+{
+  "_note": "District DTD posts. 'upcoming' shows at table 3 (soonest first), 'recaps' at table 5 (newest first). Each post: date (YYYY-MM-DD), title, body, optional tag, image (path under public/ or a URL) and link. The entries below are EXAMPLES: replace them before going live.",
+  "upcoming": [
+    { "date": "2026-12-14", "tag": "Launch", "title": "Example: new winter flavour", "body": "A placeholder launch. Replace this with your real announcement in public/updates.json." },
+    { "date": "2026-12-20", "tag": "Event", "title": "Example: latte art evening", "body": "A placeholder event, with time and details here.", "link": "" }
+  ],
+  "recaps": [
+    { "date": "2026-11-23", "tag": "Workshop", "title": "Example: home brewing workshop", "body": "A placeholder recap of something that happened. Add photos with \"image\": \"updates/your-photo.webp\"." },
+    { "date": "2026-11-02", "tag": "Limited edition", "title": "Example: limited edition flavour", "body": "A placeholder for a limited edition that has come and gone." }
+  ]
+}
