@@ -706,8 +706,26 @@ scene.background = null;
 function updateRain(dt, inside) { sky.position.copy(camera.position); }
 
 // ------------------------------------------------------------------ main loop (locked to 30 fps, adaptive resolution)
-const clock = new THREE.Clock(); let acc = 0, last = performance.now(), fpsN = 0, fpsT = 0, slow = 0, fast = 0;
+const clock = new THREE.Clock(); let acc = 0, last = performance.now(), fpsN = 0, fpsT = 0;
 const TARGET = 1000 / 30;
+// Adaptive resolution, calm version. Judged on the average of ~2 s of frames, not single frames, so the normal
+// jitter of 120 Hz screens (a frame landing one refresh late) no longer counts as "slow". It steps down when the
+// device really can't keep up, and only steps back up after a long smooth stretch, never past a level that already
+// failed: so it settles instead of see-sawing (each change is a visible jump in sharpness).
+const quality = { next: 0, sum: 0, n: 0, good: 0, ceil: DPR_MAX, lastChange: 0 };
+function adaptQuality(el) {
+  if (state === 'intro' || el > 250) return;             // ignore the title screen and hitches (tab switches, loading)
+  quality.sum += el; quality.n++;
+  if (quality.n < 60) return;
+  const avg = quality.sum / quality.n; quality.sum = 0; quality.n = 0;
+  const now = performance.now(); if (now - quality.lastChange < 6000) return;
+  if (avg > TARGET * 1.22 && dpr > 0.6) {                // really behind: down a step, and remember this level was too much
+    quality.ceil = Math.min(quality.ceil, dpr - 0.16); quality.next = Math.max(0.6, +(dpr - 0.15).toFixed(2)); quality.good = 0; quality.lastChange = now;
+  } else if (avg < TARGET * 1.06) {
+    const up = Math.min(DPR_MAX, quality.ceil, +(dpr + 0.2).toFixed(2));
+    if (++quality.good >= 8 && up > dpr + 0.04) { quality.next = up; quality.good = 0; quality.lastChange = now; }
+  } else quality.good = 0;
+}
 function fixAspect() {
   const a = innerWidth / Math.max(1, innerHeight);
   if (!(camera.aspect > 0) || !isFinite(camera.aspect) || Math.abs(camera.aspect - a) > 1e-3) { camera.aspect = a > 0 ? a : 1; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, Math.max(1, innerHeight)); composer.setSize(innerWidth, Math.max(1, innerHeight)); }
@@ -791,12 +809,13 @@ renderer.setAnimationLoop(() => {
   if (el < TARGET - 1.5) return;
   last = now - (el % TARGET > 4 ? 0 : el % TARGET);
   const dt = Math.min(el / 1000, 0.1); const t = clock.getElapsedTime();
+  // a resolution change decided last frame is applied here, right before drawing: resizing the canvas wipes it,
+  // so doing it after the draw left a blank frame on screen (the flicker)
+  if (quality.next && quality.next !== dpr) { dpr = quality.next; renderer.setPixelRatio(dpr); composer.setSize(innerWidth, innerHeight); }
+  quality.next = 0;
   if (state !== 'intro') step(dt, t);
-  const t0 = performance.now(); composer.render(dt); const ft = performance.now() - t0;
-  // adaptive resolution keeps us at 30
-  if (el > TARGET * 1.18) { slow++; fast = 0; } else if (el < TARGET * 1.05) { fast++; slow = 0; }
-  if (slow > 12 && dpr > 0.55) { dpr = Math.max(0.55, dpr - 0.1); renderer.setPixelRatio(dpr); composer.setSize(innerWidth, innerHeight); slow = 0; }
-  if (fast > 150 && dpr < DPR_MAX) { dpr = Math.min(dpr + 0.1, DPR_MAX); renderer.setPixelRatio(dpr); composer.setSize(innerWidth, innerHeight); fast = 0; }
+  composer.render(dt);
+  adaptQuality(el);
   fpsN++; fpsT += el; if (fpsT > 1000) { $('fps').textContent = `${Math.round(fpsN * 1000 / fpsT)} fps · ${dpr.toFixed(2)}x · ${renderer.info.render.calls} calls · ${(renderer.info.render.triangles / 1000).toFixed(0)}k tris`; fpsN = 0; fpsT = 0; }
 });
 const fitFov = () => { camera.fov = innerWidth < innerHeight ? 82 : (isTouch ? 72 : 70); };
