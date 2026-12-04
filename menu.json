@@ -1,0 +1,22 @@
+{
+  "_note": "The menu that opens from the menu card on the counter. No prices. Each item can get \"image\" and/or \"video\" (a path under public/, e.g. \"menu/espresso.mp4\", or a URL) and an optional \"desc\". Items without media show a 'coming soon' frame.",
+  "sections": [
+    { "title": "Classics", "note": "warm / iced", "items": [
+      { "name": "Espresso" }, { "name": "Americano" }, { "name": "Aerocano" }, { "name": "Macchiato" },
+      { "name": "Cortado" }, { "name": "Flat white" }, { "name": "Cappuccino" }, { "name": "Latte" },
+      { "name": "Spanish latte" }, { "name": "Mocha" }, { "name": "White mocha" },
+      { "name": "Berry black" }, { "name": "Orange black" }, { "name": "Espresso tonic" }, { "name": "House cold coffee" } ] },
+    { "title": "Cold brews", "items": [
+      { "name": "Straight up" }, { "name": "Orange cold brew" }, { "name": "Cranberry cold brew" }, { "name": "Cold brew ginger ale" }, { "name": "Yuzu" } ] },
+    { "title": "Signatures", "items": [
+      { "name": "Orange espresso" }, { "name": "Madagascar" }, { "name": "Old fashioned" }, { "name": "Nostalgia" },
+      { "name": "Cranberry nation" }, { "name": "Coco cloud espresso" }, { "name": "Mont blanc" }, { "name": "Irish cream cold brew" } ] },
+    { "title": "Matcha", "items": [
+      { "name": "Iced matcha latte" }, { "name": "Coconut matcha" }, { "name": "Strawberry matcha" }, { "name": "Mango matcha" } ] },
+    { "title": "Slow bar", "items": [ { "name": "V60 / Origami / Kalita" } ] },
+    { "title": "Kombucha", "items": [ { "name": "Atmosphere kombucha" } ] },
+    { "title": "Hot chocolate", "items": [ { "name": "Four square" }, { "name": "Dark" } ] },
+    { "title": "Teas", "items": [ { "name": "Chamomile mint" }, { "name": "Hibiscus spiced" }, { "name": "Rose black" }, { "name": "Blue pea + mint" } ] },
+    { "title": "Extras", "items": [ { "name": "Almond / oat milk" }, { "name": "Cold foam" }, { "name": "Extra espresso shot" } ] }
+  ]
+}
